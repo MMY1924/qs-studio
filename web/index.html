@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QS Studio</title>
+<link rel="stylesheet" href="estilo.css">
+<script>window.QS_TOKEN = "__TOKEN__";</script>
+</head>
+<body>
+<header class="barra">
+  <div class="marca"><span class="logo">QS</span><div><h1>QS Studio</h1><p>QuickSight como código: traer · validar · enviar · revertir</p></div></div>
+  <div id="identidad" class="identidad">sin conexión verificada</div>
+</header>
+
+<main>
+  <!-- 1. Variables: se dibujan desde el backend (app/variables.py) -->
+  <section class="tarjeta">
+    <div class="tarjeta-cab">
+      <h2><span class="paso">1</span> Conexión y variables</h2>
+      <div class="acciones">
+        <button class="sec" id="b-credenciales">Pegar credenciales</button>
+        <button class="sec" id="b-buscar">Buscar IDs</button>
+        <button class="sec" id="b-probar">Probar conexión</button>
+        <button id="b-guardar">Guardar variables</button>
+      </div>
+    </div>
+    <form id="variables" class="rejilla" autocomplete="off" onsubmit="return false"></form>
+
+    <div id="panel-credenciales" class="panel" hidden>
+      <h3>Credenciales del portal de AWS</h3>
+      <p class="ayuda">Pega el bloque tal como lo da el portal (macOS/Linux, Windows o PowerShell) o los tres valores. Se verifican con AWS al instante y deben ser de la <b>cuenta</b> escrita arriba (vacía = la que traigan). <b>Nunca se guardan en QS Studio</b>: quedan en memoria mientras corre, o en tu perfil de <code>~/.aws</code> si le das un nombre.</p>
+      <textarea id="cred-texto" class="oculto" rows="5" spellcheck="false" placeholder='export AWS_ACCESS_KEY_ID="…"&#10;export AWS_SECRET_ACCESS_KEY="…"&#10;export AWS_SESSION_TOKEN="…"'></textarea>
+      <div class="fila">
+        <label class="campo"><span>Guardar como perfil (opcional)</span><input id="cred-perfil" placeholder="p. ej. mi-perfil · vacío = solo en memoria"></label>
+        <div class="acciones">
+          <button class="sec" id="b-cred-olvidar">Olvidar</button>
+          <button id="b-cred-verificar">Verificar y usar</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="panel-buscar" class="panel" hidden>
+      <h3>Paneles en la cuenta</h3>
+      <input id="filtro-buscar" placeholder="Filtrar por nombre o ID">
+      <div id="lista-buscar" class="lista"></div>
+    </div>
+  </section>
+
+  <!-- 2. Operaciones -->
+  <section class="tarjeta">
+    <nav class="pestanas" role="tablist">
+      <button role="tab" data-pestana="traer" class="activa">2 · Traer</button>
+      <button role="tab" data-pestana="enviar">3 · Validar y enviar</button>
+      <button role="tab" data-pestana="historial">4 · Historial y rollback</button>
+    </nav>
+
+    <div class="pestana" id="p-traer">
+      <p class="ayuda">Baja la definición vigente desde QuickSight (en un tablero, la versión publicada). Queda en <code>registros/&lt;tipo&gt;/&lt;ID&gt;/&lt;fecha&gt;_traer/</code> con <code>definicion.json</code>, <code>meta.json</code> y <code>resumen.md</code> (mapa para trabajar con un LLM), y pasa a ser la línea base.</p>
+      <button id="b-traer">Traer desde QuickSight</button>
+      <div id="r-traer"></div>
+    </div>
+
+    <div class="pestana" id="p-enviar" hidden>
+      <p class="ayuda">Carga el JSON modificado (el formato de <code>definicion.json</code>, la respuesta completa de la API o la Definition suelta). Siempre pasa por el validador: si no queda <b>APTO</b>, no se puede enviar. Antes de enviar se respalda lo que hay en QuickSight.</p>
+      <div id="zona" class="zona">Arrastra aquí el archivo .json o <label class="enlace">elígelo<input type="file" id="archivo" accept=".json,application/json" hidden></label> · o pégalo abajo</div>
+      <textarea id="json" rows="12" spellcheck="false" placeholder="{ &quot;Name&quot;: …, &quot;Definition&quot;: { … } }"></textarea>
+      <div class="rejilla">
+        <label class="campo"><span>Hojas permitidas (opcional)</span><input id="hojas" placeholder="Hoja A;Hoja B — falla si cambia otra"></label>
+        <label class="campo"><span>Nota del envío</span><input id="nota" placeholder="qué cambia (queda en el registro)"></label>
+        <div class="campo marcas">
+          <label><input type="checkbox" id="global"> permitir cambios globales</label>
+          <label><input type="checkbox" id="estricto"> estricto</label>
+          <label><input type="checkbox" id="forzar"> forzar (QuickSight cambió)</label>
+        </div>
+      </div>
+      <div class="acciones">
+        <button class="sec" id="b-validar">Validar</button>
+        <button id="b-enviar" class="peligro" disabled>Enviar a QuickSight</button>
+      </div>
+      <pre id="informe" class="informe" hidden></pre>
+    </div>
+
+    <div class="pestana" id="p-historial" hidden>
+      <div class="tarjeta-cab">
+        <p class="ayuda" id="h-carpeta">Cada fila es una carpeta con ID y fecha.</p>
+        <div class="acciones">
+          <button class="sec" id="b-refrescar">Actualizar</button>
+          <button class="peligro" id="b-rollback">Deshacer último envío (rollback)</button>
+        </div>
+      </div>
+      <div class="tabla-envoltura"><table id="tabla-historial">
+        <thead><tr><th>Fecha</th><th>Acción</th><th>Resultado</th><th>Huella</th><th>Hojas · visuales</th><th>Detalle</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <pre id="visor" class="informe" hidden></pre>
+    </div>
+  </section>
+
+  <section class="tarjeta">
+    <h2>Bitácora</h2>
+    <div id="bitacora" class="bitacora"></div>
+  </section>
+</main>
+
+<dialog id="confirmar">
+  <form method="dialog">
+    <h3 id="c-titulo">Confirmar</h3>
+    <p id="c-texto"></p>
+    <p class="ayuda">Para seguir escribe los 8 primeros caracteres del ID: <code id="c-clave"></code></p>
+    <input id="c-entrada" autocomplete="off">
+    <div class="acciones">
+      <button value="no" class="sec">Cancelar</button>
+      <button value="si" id="c-si" class="peligro" disabled>Confirmar</button>
+    </div>
+  </form>
+</dialog>
+<div id="ocupado" class="ocupado" hidden><div class="giro"></div><span id="ocupado-texto">Trabajando…</span></div>
+<script src="app.js"></script>
+</body>
+</html>

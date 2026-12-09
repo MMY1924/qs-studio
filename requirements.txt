@@ -1,0 +1,2 @@
+# QS Studio: única dependencia. Trae botocore (modelo de la API de QuickSight que usa el validador).
+boto3>=1.34

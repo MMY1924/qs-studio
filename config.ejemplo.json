@@ -1,0 +1,12 @@
+{
+  "perfil": "mi-perfil-quicksight",
+  "region": "us-east-1",
+  "cuenta": "123456789012",
+  "tipo": "analisis",
+  "recurso_id": "00000000-0000-0000-0000-000000000001",
+  "ids_protegidos": "00000000-0000-0000-0000-000000000002",
+  "publicar": true,
+  "revertir_si_falla": true,
+  "carpeta_registros": "registros",
+  "espera_max_seg": 300
+}

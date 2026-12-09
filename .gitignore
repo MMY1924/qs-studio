@@ -1,0 +1,23 @@
+# Entorno local
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Datos propios: cuenta, perfil, IDs y definiciones traídas de QuickSight. NUNCA subir.
+config.json
+registros/
+.prueba_escritura
+
+# Credenciales por si alguien las deja en la carpeta
+.env
+.env.*
+*.pem
+*.bak
+credentials
+.aws/
+
+# Editores / SO
+.vscode/
+.idea/
+.DS_Store
