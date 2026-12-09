@@ -4,13 +4,14 @@ Trae la definición JSON de cualquier panel de QuickSight (análisis o tablero, 
 registrada por ID y fecha para trabajarla con un LLM, la valida y la vuelve a enviar. Cualquier envío se puede revertir
 por completo con un rollback.
 
-Es la evolución de `framework_qs/`: conserva su validador (todas las reglas aprendidas de errores reales de la API), la
-corrección de IDs del asistente de IA y los mensajes de error claros. Agrega:
-- frontend local;
-- tableros, además de análisis;
-- registro por ID y fecha;
-- rollback;
-- credenciales pegadas para cualquier perfil.
+Incluye:
+- validador sin AWS: esquema exacto de la API, estructura y reglas aprendidas de errores reales de QuickSight;
+- corrección automática de los IDs que genera el asistente de IA de QuickSight;
+- frontend local y CLI con las mismas funciones;
+- análisis y tableros;
+- registro por ID y fecha, con respaldo antes de cada envío y rollback;
+- credenciales pegadas del portal de AWS para cualquier perfil;
+- mensajes de error claros, con la causa y cómo corregirla.
 
 Es autónomo y no depende de nada fuera de esta carpeta.
 

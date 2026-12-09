@@ -1,4 +1,4 @@
-"""Pruebas del validador (portadas de framework_qs y ampliadas). Sin AWS, sin pytest: python tests/test_validador.py
+"""Pruebas del validador. Sin AWS, sin pytest: python tests/test_validador.py
 Cada regla tiene un caso bueno y uno malo."""
 import copy
 import json
